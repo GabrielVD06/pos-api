@@ -1,0 +1,111 @@
+using Pos.Domain.Common;
+using Pos.Domain.Enums;
+
+namespace Pos.Domain.Entities;
+
+public class TenantSettings : ITenantScoped
+{
+    public Guid TenantId { get; set; }
+    public decimal MaxDiscountPercent { get; set; } = 10m;
+    /// <summary>Hour (0-23) in tenant local time when the operational day rolls over (e.g. 4 = sales until 03:59 belong to previous day).</summary>
+    public int OperationalDayCutoffHour { get; set; }
+
+    /// <summary>When set and ahead of the clock-based operational date, operations use this date (e.g. after daily closure advances to the next day).</summary>
+    public DateOnly? ActiveOperationalBusinessDate { get; set; }
+
+    public string TradeName { get; set; } = string.Empty;
+    public string LegalName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Relative media path for this tenant’s logo (e.g. logos/{tenantId}/logo.png).
+    /// Null when no logo is uploaded.
+    /// </summary>
+    public string? LogoPath { get; set; }
+    public string TaxRegime { get; set; } = "Régimen Simplificado";
+    public string TaxId { get; set; } = string.Empty;
+    public string? LegalRepresentative { get; set; }
+    public string AddressLine { get; set; } = string.Empty;
+    public string City { get; set; } = string.Empty;
+    public string Country { get; set; } = "Colombia";
+    public string? PostalCode { get; set; }
+    public string? Phone { get; set; }
+
+    /// <summary>Bre-B key shown as a QR when a checkout line is a transfer. Empty keeps the current transfer flow.</summary>
+    public string? BreBKey { get; set; }
+
+    public BreBKeyType? BreBKeyType { get; set; }
+
+    /// <summary>Bluetooth MAC of the thermal printer used by the service tablet.</summary>
+    public string? PrinterMac { get; set; }
+    public string? DianResolutionNumber { get; set; }
+    public int DianResolutionFrom { get; set; }
+    public int DianResolutionTo { get; set; }
+    public int DianNextConsecutive { get; set; }
+    public string? InvoiceNumberPrefix { get; set; }
+    public decimal ImpoconsumoPercent { get; set; }
+
+    /// <summary>JSON layout for tenant dashboard panels (react-grid-layout).</summary>
+    public string? DashboardLayoutJson { get; set; }
+
+    /// <summary>
+    /// When true, the dashboard may show the operational sales detail panel
+    /// (bills for today / current shift). Default true for new tenants.
+    /// </summary>
+    public bool ShowOperationalSalesPanel { get; set; } = true;
+
+    /// <summary>
+    /// When true, Resale/Prepared products use ingredients for stock and cost.
+    /// When false, catalog is sell-only (recipes optional). Default true for existing tenants.
+    /// Synced from <see cref="StockControlMode"/>: true only when mode is Ingredients.
+    /// </summary>
+    public bool InventoryEnabled { get; set; }
+
+    /// <summary>
+    /// Transversal stock strategy: Ingredients, None, or ProductUnits.
+    /// Retail tenants track finished goods.
+    /// </summary>
+    public StockControlMode StockControlMode { get; set; } = StockControlMode.ProductUnits;
+
+    /// <summary>
+    /// When true, a blank purchase bill number is replaced with COMPRA-yyyyMMdd-0001.
+    /// When false (default), the provider invoice number is required.
+    /// </summary>
+    public bool AutoGeneratePurchaseBillNumbers { get; set; }
+
+    /// <summary>
+    /// When Always (default), kitchen sends generate PDF/XML and a print job.
+    /// Never skips files and jobs. Ask uses the client printKitchen flag.
+    /// </summary>
+    public KitchenTicketPrintMode KitchenTicketPrintMode { get; set; }
+
+    /// <summary>
+    /// Thermal paper width for comandas and receipts (PDF + print XML). Default 58 mm.
+    /// </summary>
+    public ThermalPaperWidthMm ThermalPaperWidthMm { get; set; } = ThermalPaperWidthMm.Mm58;
+
+    /// <summary>
+    /// When true, cierre lists Vitrina Café apart from general ventas.
+    /// Default false; enable per tenant (Nuestro Café).
+    /// </summary>
+    public bool SeparateVitrinaCafeSales { get; set; }
+
+    /// <summary>
+    /// When true, opening a cashier shift on a new operational day requires every prior
+    /// date that had cashier activity to be Closed. Default false (manual close only).
+    /// </summary>
+    public bool RequirePriorDayCloseBeforeNewShift { get; set; }
+
+    /// <summary>
+    /// When true, the tenant may sell lunch-ticket packs and redeem lunches with payment method Tiquetera.
+    /// Default false.
+    /// </summary>
+    public bool TiqueterasEnabled { get; set; }
+
+    /// <summary>
+    /// When true, product barcodes/QR are available in catalog, sales, and production.
+    /// Default true.
+    /// </summary>
+    public bool BarcodesEnabled { get; set; } = true;
+
+    public Tenant Tenant { get; set; } = null!;
+}

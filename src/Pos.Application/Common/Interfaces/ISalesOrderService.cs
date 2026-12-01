@@ -1,0 +1,59 @@
+using Pos.Application.Features.Crm.Customers;
+using Pos.Application.Features.Sales.SalesOrders;
+
+namespace Pos.Application.Common.Interfaces;
+
+public interface ISalesOrderService
+{
+    Task<IReadOnlyList<TableServiceSummaryDto>> ListTableSummariesAsync(CancellationToken cancellationToken = default);
+
+    Task<SalesOrderDto?> GetOpenByTableIdAsync(Guid tableId, CancellationToken cancellationToken = default);
+
+    Task<SalesOrderDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<SalesOrderDto> StartOrderForTableAsync(Guid tableId, CancellationToken cancellationToken = default);
+
+    Task<SalesOrderDto> StartDeliveryOrderAsync(StartDeliveryCustomerDto dto, CancellationToken cancellationToken = default);
+
+    Task<SalesOrderDto?> AddLineAsync(Guid orderId, AddSalesOrderLineDto dto, CancellationToken cancellationToken = default);
+
+    Task<SalesOrderDto?> RemovePendingLineAsync(
+        Guid orderId,
+        Guid lineId,
+        CancellationToken cancellationToken = default);
+
+    Task<SalesOrderDto?> UpdatePendingLineQuantityAsync(
+        Guid orderId,
+        Guid lineId,
+        decimal quantity,
+        CancellationToken cancellationToken = default);
+
+    Task<ConfirmSalesOrderResultDto?> ConfirmOrderAsync(
+        Guid orderId,
+        ConfirmSalesOrderDto dto,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Move an active order to another table (transfer) or merge into the target's open order.
+    /// </summary>
+    Task<RelocateOrderResultDto?> RelocateOrderAsync(
+        Guid sourceOrderId,
+        RelocateOrderDto dto,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Logically cancel quantities on active lines (partial or full). Sent lines produce anulación comandas.
+    /// </summary>
+    Task<CancelSalesOrderResultDto?> CancelLinesAsync(
+        Guid orderId,
+        CancelSalesOrderLinesDto dto,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Logically void an unpaid order, print anulación for sent lines, and free the table.</summary>
+    Task<CancelSalesOrderResultDto?> VoidOrderAsync(
+        Guid orderId,
+        VoidSalesOrderDto dto,
+        CancellationToken cancellationToken = default);
+
+    Task<SalesOrderDto?> CompleteAsync(Guid orderId, CancellationToken cancellationToken = default);
+}
