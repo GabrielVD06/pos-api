@@ -86,6 +86,7 @@ public static class DependencyInjection
         services.AddScoped<ISalesReceiptService, SalesReceiptService>();
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<IProductTypeService, ProductTypeService>();
+        services.AddScoped<ICatalogVariantService, CatalogVariantService>();
         services.AddScoped<IProviderService, ProviderService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IDiningTableService, DiningTableService>();

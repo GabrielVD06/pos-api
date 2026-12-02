@@ -81,6 +81,9 @@ public sealed class TenantSettingsService : ITenantSettingsService
 
         settings.TiqueterasEnabled = dto.TiqueterasEnabled;
         settings.BarcodesEnabled = dto.BarcodesEnabled;
+        settings.ProductCodeFormat = Enum.IsDefined(typeof(ProductCodeFormat), dto.ProductCodeFormat)
+            ? (ProductCodeFormat)dto.ProductCodeFormat
+            : ProductCodeFormat.Barcode;
         ApplyBreBKey(settings, dto);
 
         await SyncDianNextConsecutiveAsync(settings, cancellationToken);
@@ -160,6 +163,7 @@ public sealed class TenantSettingsService : ITenantSettingsService
             ThermalPaperWidthMm = ThermalPaperWidthMm.Mm58,
             SeparateVitrinaCafeSales = false,
             BarcodesEnabled = true,
+            ProductCodeFormat = ProductCodeFormat.Barcode,
         };
         await _db.TenantSettings.AddAsync(settings, cancellationToken);
         await _db.SaveChangesAsync(cancellationToken);
@@ -226,6 +230,7 @@ public sealed class TenantSettingsService : ITenantSettingsService
             RequirePriorDayCloseBeforeNewShift = settings.RequirePriorDayCloseBeforeNewShift,
             TiqueterasEnabled = settings.TiqueterasEnabled,
             BarcodesEnabled = settings.BarcodesEnabled,
+            ProductCodeFormat = (int)settings.ProductCodeFormat,
             BreBKey = settings.BreBKey,
             BreBKeyType = settings.BreBKeyType is { } keyType ? (int)keyType : null,
         };

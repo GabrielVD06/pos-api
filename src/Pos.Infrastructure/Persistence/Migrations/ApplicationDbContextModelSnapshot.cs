@@ -350,6 +350,79 @@ namespace Pos.Infrastructure.Persistence.Migrations
                     b.ToTable("CashierShifts");
                 });
 
+            modelBuilder.Entity("Pos.Domain.Entities.CatalogAttribute", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "Name");
+
+                    b.ToTable("CatalogAttributes");
+                });
+
+            modelBuilder.Entity("Pos.Domain.Entities.CatalogAttributeValue", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CatalogAttributeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ColorHex")
+                        .HasMaxLength(9)
+                        .HasColumnType("character varying(9)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CatalogAttributeId", "SortOrder");
+
+                    b.ToTable("CatalogAttributeValues");
+                });
+
             modelBuilder.Entity("Pos.Domain.Entities.Customer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1143,6 +1216,9 @@ namespace Pos.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<Guid?>("ProductModelId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("ProductTypeId")
                         .HasColumnType("uuid");
 
@@ -1177,7 +1253,16 @@ namespace Pos.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("UsesModelPrice")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("VariantLabel")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ProductModelId");
 
                     b.HasIndex("ProductTypeId");
 
@@ -1190,6 +1275,46 @@ namespace Pos.Infrastructure.Persistence.Migrations
                         .HasFilter("\"Sku\" IS NOT NULL");
 
                     b.ToTable("Products");
+                });
+
+            modelBuilder.Entity("Pos.Domain.Entities.ProductAttributeValue", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CatalogAttributeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CatalogAttributeValueId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TextValue")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CatalogAttributeId");
+
+                    b.HasIndex("CatalogAttributeValueId");
+
+                    b.HasIndex("ProductId", "CatalogAttributeId")
+                        .IsUnique();
+
+                    b.ToTable("ProductAttributeValues");
                 });
 
             modelBuilder.Entity("Pos.Domain.Entities.ProductBundleLine", b =>
@@ -1263,6 +1388,61 @@ namespace Pos.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("ProductIngredients");
+                });
+
+            modelBuilder.Entity("Pos.Domain.Entities.ProductModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("BasePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("Brand")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("ProductTypeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("TaxPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UnitOfMeasure")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductTypeId");
+
+                    b.HasIndex("TenantId", "Name");
+
+                    b.ToTable("ProductModels");
                 });
 
             modelBuilder.Entity("Pos.Domain.Entities.ProductProductionDocument", b =>
@@ -1376,6 +1556,43 @@ namespace Pos.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("ProductTypes");
+                });
+
+            modelBuilder.Entity("Pos.Domain.Entities.ProductTypeAttribute", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CatalogAttributeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsVariant")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ProductTypeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CatalogAttributeId");
+
+                    b.HasIndex("ProductTypeId", "CatalogAttributeId")
+                        .IsUnique();
+
+                    b.ToTable("ProductTypeAttributes");
                 });
 
             modelBuilder.Entity("Pos.Domain.Entities.ProductTypePrinterMapping", b =>
@@ -2088,6 +2305,9 @@ namespace Pos.Infrastructure.Persistence.Migrations
                         .HasMaxLength(17)
                         .HasColumnType("character varying(17)");
 
+                    b.Property<int>("ProductCodeFormat")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("RequirePriorDayCloseBeforeNewShift")
                         .HasColumnType("boolean");
 
@@ -2365,6 +2585,17 @@ namespace Pos.Infrastructure.Persistence.Migrations
                     b.Navigation("CashierUser");
                 });
 
+            modelBuilder.Entity("Pos.Domain.Entities.CatalogAttributeValue", b =>
+                {
+                    b.HasOne("Pos.Domain.Entities.CatalogAttribute", "CatalogAttribute")
+                        .WithMany("Values")
+                        .HasForeignKey("CatalogAttributeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CatalogAttribute");
+                });
+
             modelBuilder.Entity("Pos.Domain.Entities.DailyClosure", b =>
                 {
                     b.HasOne("Pos.Domain.Entities.User", "ClosedByUser")
@@ -2510,13 +2741,46 @@ namespace Pos.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Pos.Domain.Entities.Product", b =>
                 {
+                    b.HasOne("Pos.Domain.Entities.ProductModel", "ProductModel")
+                        .WithMany("Variants")
+                        .HasForeignKey("ProductModelId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Pos.Domain.Entities.ProductType", "ProductType")
                         .WithMany("Products")
                         .HasForeignKey("ProductTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("ProductModel");
+
                     b.Navigation("ProductType");
+                });
+
+            modelBuilder.Entity("Pos.Domain.Entities.ProductAttributeValue", b =>
+                {
+                    b.HasOne("Pos.Domain.Entities.CatalogAttribute", "CatalogAttribute")
+                        .WithMany()
+                        .HasForeignKey("CatalogAttributeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Pos.Domain.Entities.CatalogAttributeValue", "CatalogAttributeValue")
+                        .WithMany()
+                        .HasForeignKey("CatalogAttributeValueId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Pos.Domain.Entities.Product", "Product")
+                        .WithMany("AttributeValues")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CatalogAttribute");
+
+                    b.Navigation("CatalogAttributeValue");
+
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("Pos.Domain.Entities.ProductBundleLine", b =>
@@ -2557,6 +2821,17 @@ namespace Pos.Infrastructure.Persistence.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("Pos.Domain.Entities.ProductModel", b =>
+                {
+                    b.HasOne("Pos.Domain.Entities.ProductType", "ProductType")
+                        .WithMany()
+                        .HasForeignKey("ProductTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ProductType");
+                });
+
             modelBuilder.Entity("Pos.Domain.Entities.ProductProductionDocument", b =>
                 {
                     b.HasOne("Pos.Domain.Entities.User", "CreatedByUser")
@@ -2585,6 +2860,25 @@ namespace Pos.Infrastructure.Persistence.Migrations
                     b.Navigation("Document");
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("Pos.Domain.Entities.ProductTypeAttribute", b =>
+                {
+                    b.HasOne("Pos.Domain.Entities.CatalogAttribute", "CatalogAttribute")
+                        .WithMany()
+                        .HasForeignKey("CatalogAttributeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Pos.Domain.Entities.ProductType", "ProductType")
+                        .WithMany()
+                        .HasForeignKey("ProductTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CatalogAttribute");
+
+                    b.Navigation("ProductType");
                 });
 
             modelBuilder.Entity("Pos.Domain.Entities.ProductTypePrinterMapping", b =>
@@ -2837,6 +3131,11 @@ namespace Pos.Infrastructure.Persistence.Migrations
                     b.Navigation("Payments");
                 });
 
+            modelBuilder.Entity("Pos.Domain.Entities.CatalogAttribute", b =>
+                {
+                    b.Navigation("Values");
+                });
+
             modelBuilder.Entity("Pos.Domain.Entities.DiningTable", b =>
                 {
                     b.Navigation("ReservationTables");
@@ -2879,11 +3178,18 @@ namespace Pos.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Pos.Domain.Entities.Product", b =>
                 {
+                    b.Navigation("AttributeValues");
+
                     b.Navigation("BundleComponents");
 
                     b.Navigation("ProductIngredients");
 
                     b.Navigation("SalesOrderLines");
+                });
+
+            modelBuilder.Entity("Pos.Domain.Entities.ProductModel", b =>
+                {
+                    b.Navigation("Variants");
                 });
 
             modelBuilder.Entity("Pos.Domain.Entities.ProductProductionDocument", b =>

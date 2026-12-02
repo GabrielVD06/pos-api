@@ -207,6 +207,8 @@ public sealed class ProductService : IProductService
         entity.TaxPercent = dto.TaxPercent;
         if (dto.StockQuantity is { } stock)
             entity.StockQuantity = stock;
+        if (entity.ProductModelId is not null && entity.UnitPrice != dto.UnitPrice)
+            entity.UsesModelPrice = false;
         entity.UnitPrice = dto.UnitPrice;
         entity.IsActive = dto.IsActive;
         // Lunch-ticket pack/redeemable flags are managed only via Tiqueteras config.

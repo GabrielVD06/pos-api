@@ -107,5 +107,11 @@ public class TenantSettings : ITenantScoped
     /// </summary>
     public bool BarcodesEnabled { get; set; } = true;
 
+    /// <summary>
+    /// Preferred symbology for product stickers and the camera viewfinder.
+    /// Retail default is <see cref="ProductCodeFormat.Barcode"/>.
+    /// </summary>
+    public ProductCodeFormat ProductCodeFormat { get; set; } = ProductCodeFormat.Barcode;
+
     public Tenant Tenant { get; set; } = null!;
 }

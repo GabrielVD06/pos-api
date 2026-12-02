@@ -28,6 +28,10 @@ public sealed class ProductListItemDto
     public bool IsLunchTicketRedeemable { get; set; }
     /// <summary>Finished-goods units when tenant uses ProductUnits stock mode.</summary>
     public decimal StockQuantity { get; set; }
+    /// <summary>Set when this product is a variant of a model.</summary>
+    public Guid? ProductModelId { get; set; }
+    public string? VariantLabel { get; set; }
+    public bool UsesModelPrice { get; set; }
 }
 
 public sealed class ProductMenuDto

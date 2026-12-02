@@ -62,6 +62,9 @@ public sealed class TenantSettingsDto
     /// <summary>When true, barcode/QR capture and product labels are available.</summary>
     public bool BarcodesEnabled { get; set; } = true;
 
+    /// <summary>0 Barcode (1D), 1 QR. Controls camera viewfinder and preferred decode formats.</summary>
+    public int ProductCodeFormat { get; set; }
+
     /// <summary>
     /// Populated after settings update when barcodes were enabled and missing product codes were filled.
     /// </summary>
@@ -151,6 +154,10 @@ public sealed class UpdateTenantSettingsDto
     public bool TiqueterasEnabled { get; set; }
 
     public bool BarcodesEnabled { get; set; } = true;
+
+    /// <summary>0 Barcode (1D), 1 QR.</summary>
+    [Range(0, 1)]
+    public int ProductCodeFormat { get; set; }
 
     [MaxLength(40)]
     public string? BreBKey { get; set; }

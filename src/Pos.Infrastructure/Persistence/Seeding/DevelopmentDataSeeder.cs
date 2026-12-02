@@ -42,6 +42,7 @@ public static class DevelopmentDataSeeder
                 tenantContext.TenantId = null;
 
             await RetailExtraTenantsSeeder.SeedAsync(db, passwordHasher, logger, cancellationToken);
+            await CatalogVariantsDemoSeeder.SeedAsync(db, logger, cancellationToken);
         }
         finally
         {

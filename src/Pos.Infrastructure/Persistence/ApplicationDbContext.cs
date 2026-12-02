@@ -37,6 +37,11 @@ public sealed class ApplicationDbContext : DbContext
     public DbSet<ProductProductionLine> ProductProductionLines => Set<ProductProductionLine>();
     public DbSet<ProductIngredient> ProductIngredients => Set<ProductIngredient>();
     public DbSet<ProductBundleLine> ProductBundleLines => Set<ProductBundleLine>();
+    public DbSet<CatalogAttribute> CatalogAttributes => Set<CatalogAttribute>();
+    public DbSet<CatalogAttributeValue> CatalogAttributeValues => Set<CatalogAttributeValue>();
+    public DbSet<ProductTypeAttribute> ProductTypeAttributes => Set<ProductTypeAttribute>();
+    public DbSet<ProductModel> ProductModels => Set<ProductModel>();
+    public DbSet<ProductAttributeValue> ProductAttributeValues => Set<ProductAttributeValue>();
     public DbSet<Provider> Providers => Set<Provider>();
     public DbSet<Purchase> Purchases => Set<Purchase>();
     public DbSet<PurchaseLine> PurchaseLines => Set<PurchaseLine>();
@@ -177,6 +182,73 @@ public sealed class ApplicationDbContext : DbContext
             e.HasIndex(x => new { x.TenantId, x.Barcode })
                 .IsUnique()
                 .HasFilter("\"Barcode\" IS NOT NULL");
+            e.Property(x => x.VariantLabel).HasMaxLength(160);
+            e.HasOne(x => x.ProductModel)
+                .WithMany(x => x.Variants)
+                .HasForeignKey(x => x.ProductModelId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<CatalogAttribute>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(80);
+            e.HasIndex(x => new { x.TenantId, x.Name });
+        });
+
+        modelBuilder.Entity<CatalogAttributeValue>(e =>
+        {
+            e.HasOne(x => x.CatalogAttribute)
+                .WithMany(x => x.Values)
+                .HasForeignKey(x => x.CatalogAttributeId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.Property(x => x.Value).HasMaxLength(80);
+            e.Property(x => x.ColorHex).HasMaxLength(9);
+            e.HasIndex(x => new { x.CatalogAttributeId, x.SortOrder });
+        });
+
+        modelBuilder.Entity<ProductTypeAttribute>(e =>
+        {
+            e.HasOne(x => x.ProductType)
+                .WithMany()
+                .HasForeignKey(x => x.ProductTypeId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.CatalogAttribute)
+                .WithMany()
+                .HasForeignKey(x => x.CatalogAttributeId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.ProductTypeId, x.CatalogAttributeId }).IsUnique();
+        });
+
+        modelBuilder.Entity<ProductModel>(e =>
+        {
+            e.HasOne(x => x.ProductType)
+                .WithMany()
+                .HasForeignKey(x => x.ProductTypeId)
+                .OnDelete(DeleteBehavior.Restrict);
+            e.Property(x => x.Name).HasMaxLength(200);
+            e.Property(x => x.Brand).HasMaxLength(120);
+            e.Property(x => x.UnitOfMeasure).HasMaxLength(20);
+            e.Property(x => x.BasePrice).HasPrecision(18, 2);
+            e.Property(x => x.TaxPercent).HasPrecision(5, 2);
+            e.HasIndex(x => new { x.TenantId, x.Name });
+        });
+
+        modelBuilder.Entity<ProductAttributeValue>(e =>
+        {
+            e.HasOne(x => x.Product)
+                .WithMany(x => x.AttributeValues)
+                .HasForeignKey(x => x.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.CatalogAttribute)
+                .WithMany()
+                .HasForeignKey(x => x.CatalogAttributeId)
+                .OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.CatalogAttributeValue)
+                .WithMany()
+                .HasForeignKey(x => x.CatalogAttributeValueId)
+                .OnDelete(DeleteBehavior.Restrict);
+            e.Property(x => x.TextValue).HasMaxLength(200);
+            e.HasIndex(x => new { x.ProductId, x.CatalogAttributeId }).IsUnique();
         });
 
         modelBuilder.Entity<Ingredient>(e =>
@@ -610,6 +682,21 @@ public sealed class ApplicationDbContext : DbContext
             e.TenantId == _currentTenant.TenantId);
 
         modelBuilder.Entity<ProductBundleLine>().HasQueryFilter(e =>
+            e.TenantId == _currentTenant.TenantId);
+
+        modelBuilder.Entity<CatalogAttribute>().HasQueryFilter(e =>
+            e.TenantId == _currentTenant.TenantId);
+
+        modelBuilder.Entity<CatalogAttributeValue>().HasQueryFilter(e =>
+            e.TenantId == _currentTenant.TenantId);
+
+        modelBuilder.Entity<ProductTypeAttribute>().HasQueryFilter(e =>
+            e.TenantId == _currentTenant.TenantId);
+
+        modelBuilder.Entity<ProductModel>().HasQueryFilter(e =>
+            e.TenantId == _currentTenant.TenantId);
+
+        modelBuilder.Entity<ProductAttributeValue>().HasQueryFilter(e =>
             e.TenantId == _currentTenant.TenantId);
 
         modelBuilder.Entity<Provider>().HasQueryFilter(e =>

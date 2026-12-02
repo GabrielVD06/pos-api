@@ -59,7 +59,18 @@ public class Product : EntityBase, ITenantScoped
     /// </summary>
     public bool IsLunchTicketRedeemable { get; set; }
 
+    /// <summary>Set when this product is a variant of a model (color/talla, medida/material…).</summary>
+    public Guid? ProductModelId { get; set; }
+
+    /// <summary>Variant only: true while the price follows <see cref="ProductModel.BasePrice"/>.</summary>
+    public bool UsesModelPrice { get; set; }
+
+    /// <summary>Variant only: e.g. "Azul / M".</summary>
+    public string? VariantLabel { get; set; }
+
     public ProductType ProductType { get; set; } = null!;
+    public ProductModel? ProductModel { get; set; }
+    public ICollection<ProductAttributeValue> AttributeValues { get; set; } = new List<ProductAttributeValue>();
     public ICollection<ProductIngredient> ProductIngredients { get; set; } = new List<ProductIngredient>();
     public ICollection<ProductBundleLine> BundleComponents { get; set; } = new List<ProductBundleLine>();
     public ICollection<SalesOrderLine> SalesOrderLines { get; set; } = new List<SalesOrderLine>();
